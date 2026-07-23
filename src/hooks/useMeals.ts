@@ -12,8 +12,10 @@ import {
 } from "@/lib/storage";
 
 let listeners: Array<() => void> = [];
+let cachedMeals: MealEntry[] | null = null;
 
 function emit() {
+  cachedMeals = null;
   listeners.forEach((l) => l());
 }
 
@@ -25,12 +27,17 @@ function subscribe(listener: () => void) {
 }
 
 function getSnapshot(): MealEntry[] {
-  return loadMeals();
+  if (cachedMeals === null) {
+    cachedMeals = loadMeals();
+  }
+  return cachedMeals;
 }
 
 function getServerSnapshot(): MealEntry[] {
-  return [];
+  return EMPTY_MEALS;
 }
+
+const EMPTY_MEALS: MealEntry[] = [];
 
 function subscribeReady() {
   return () => {};
